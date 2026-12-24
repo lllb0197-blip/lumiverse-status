@@ -104,7 +104,7 @@ async function generate(chatId, userId) {
       ],
       parameters: { max_tokens: 4000 }, // 추론을 못 끄는 모델은 추론에도 이 한도를 쓴다
       // OpenRouter에는 'off'가 전달되지 않아 모델 기본값(대개 높음)으로 오래 추론한다
-      reasoning: connection.provider === 'openrouter' ? { source: 'custom', effort: 'low' } : { source: 'off' },
+      reasoning: connection.provider === 'openrouter' ? { source: 'custom', effort: /^deepseek\//.test(connection.model) ? 'none' : 'low' } : { source: 'off' },
       signal: job.signal,
     });
     job.signal.throwIfAborted();
@@ -125,6 +125,9 @@ async function generate(chatId, userId) {
   }
 }
 
+// 예전 형식(<status>…</status>)이 남은 채팅에서 모델이 그걸 따라 쓰지 않게 함께 뺀다
+const OLD = /\s*<status>[\s\S]*?<\/status>/gi;
+
 // 채팅 모델에는 지난 상태창을 모두 빼고 가장 최근 것 하나만 알려 준다
 async function intercept(messages, context) {
   if (context.generationType === 'quiet') return messages;
@@ -133,11 +136,11 @@ async function intercept(messages, context) {
   const cleaned = messages.map((message, index) => {
     if (!message.__isChatHistory) return message;
     lastTurn = index;
-    const remove = (value) => { latest = value.match(TAG)?.at(-1) ?? latest; return value.search(TAG) < 0 ? value : strip(value); };
+    const remove = (value) => { latest = value.match(TAG)?.at(-1) ?? latest; const text = value.replace(OLD, ''); return text.search(TAG) < 0 ? text : strip(text); };
     if (typeof message.content === 'string') return { ...message, content: remove(message.content) };
     return { ...message, content: message.content.map((part) => (typeof part.text === 'string' ? { ...part, text: remove(part.text) } : part)) };
   });
-  if (!latest) return messages;
+  if (!latest) return cleaned;
   cleaned.splice(lastTurn, 0, { role: 'system', content: NOTE(latest) });
   return { messages: cleaned, breakdown: [{ messageIndex: lastTurn, name: '직전 상태창' }] };
 }

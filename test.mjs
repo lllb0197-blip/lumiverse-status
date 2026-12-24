@@ -13,7 +13,7 @@ globalThis.spindle = {
   userStorage: { getJson: async (p, o) => structuredClone(files[p] ?? o.fallback), setJson: async (p, v) => { files[p] = structuredClone(v); } },
   chat: { getMessages: async (_, o) => structuredClone(messages.slice(-o.tail)), updateMessage: async (_, id, patch) => { Object.assign(messages.find((m) => m.id === id), patch); } },
   chats: { get: async (id, u) => (u === 'u' ? { id } : null) },
-  connections: { get: async (id) => (id === 'c' ? { id, provider: 'openrouter' } : null), list: async () => [{ id: 'c', name: 'n', model: 'm', secret: 'x' }] }, macros: { resolve: async (t) => ({ text: t }) },
+  connections: { get: async (id) => (id === 'c' ? { id, provider: 'openrouter', model: 'deepseek/x' } : null), list: async () => [{ id: 'c', name: 'n', model: 'm', secret: 'x' }] }, macros: { resolve: async (t) => ({ text: t }) },
   generate: { quiet: async (r) => { calls.push(r); await new Promise((d) => setTimeout(d, 5)); during(); return { content: reply }; } },
 };
 const settle = () => new Promise((r) => setTimeout(r, 40));
@@ -54,7 +54,9 @@ const { messages: out, breakdown } = await hook(prompt, { generationType: 'norma
 assert.deepEqual(out.map((m) => m.role), ['system', 'assistant', 'user', 'assistant', 'system', 'user']);
 assert.equal(out[0], prompt[0], '채팅이 아닌 지침은 건드리지 않는다'); assert.equal(out[1].content, '하나'); assert.equal(out[3].content[0].text, '둘');
 assert.match(out[4].content, /when="B"/); assert.doesNotMatch(out[4].content, /when="A"/); assert.equal(breakdown[0].messageIndex, 4);
-assert.equal(await hook(prompt, { generationType: 'quiet' }), prompt);
+assert.equal(await hook(prompt, { generationType: 'quiet' }), prompt); assert.equal(calls[0].reasoning.effort, 'none', '딥시크는 추론을 끈다');
+const old = await hook([history('assistant', '<status>\n장소: 식당\n</status>\n\n셋')], { generationType: 'normal' });
+assert.equal(old[0].content.trim(), '셋', '예전 형식 상태창도 채팅 모델에 보내지 않는다');
 const before = sent.length; front({ type: 'state', chatId: 'x' }, 'other'); await settle();
 assert.equal(sent.length, before, '다른 사용자의 채팅은 읽지 않는다');
 console.log('ok');
