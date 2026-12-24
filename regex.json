@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "type": "lumiverse_regex_scripts",
+  "scripts": [
+    {
+      "name": "공용 상태창",
+      "find_regex": "<StatusBox\\b(?=(?:[^>]*?\\swhen=\"([^\"]*)\")?)(?=(?:[^>]*?\\sloc=\"([^\"]*)\")?)(?=(?:[^>]*?\\ssky=\"([^\"]*)\")?)(?=(?:[^>]*?\\schar=\"(?:([^\":]*):[ \\t]*)?([^\"]*)\")?)(?=(?:[^>]*?\\schar2=\"(?:([^\":]*):[ \\t]*)?([^\"]*)\")?)(?=(?:[^>]*?\\susername=\"([^\"]*)\")?)(?=(?:[^>]*?\\suser=\"([^\"]*)\")?)[^>]*>(?:\\s*</StatusBox>)?",
+      "replace_string": "<div class=\"st\"><style>.st{margin:14px 0 4px;padding:12px 14px;border:1px solid #c9a45c55;border-radius:12px;background:#14121a;color:#e9e4da;font-size:.88em;line-height:1.55}.h{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #c9a45c33;color:#d9b97a}.r{display:flex;gap:10px}.r b{flex:0 0 5em;color:#a89c86;font-weight:600}.r span{flex:1;min-width:0;overflow-wrap:anywhere}</style><div class=\"h\"><span>$1</span><span>$2 $3</span></div><div class=\"r\"><b>$4</b><span>$5</span></div><div class=\"r\"><b>$6</b><span>$7</span></div><div class=\"r\"><b>$8</b><span>$9</span></div></div>",
+      "flags": "g",
+      "placement": [
+        "ai_output"
+      ],
+      "scope": "global",
+      "scope_id": null,
+      "target": [
+        "display"
+      ],
+      "actions": [],
+      "min_depth": null,
+      "max_depth": null,
+      "trim_strings": [],
+      "run_on_edit": true,
+      "substitute_macros": "none",
+      "disabled": false,
+      "sort_order": 9,
+      "description": "<StatusBox>를 상태창으로 그립니다. 모든 캐릭터가 같이 씁니다.",
+      "folder": "상태창",
+      "metadata": {}
+    }
+  ]
+}
